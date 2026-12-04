@@ -2,10 +2,12 @@ namespace CSharpV.StrykerTools.Test;
 
 using System;
 using System.Diagnostics;
+using System.Threading;
+using System.Threading.Tasks;
 using NUnit.Framework;
 
 [TestFixture]
-internal class StopwatchExtensionsTest
+internal class TimerExtensionsTest
 {
     [Test]
     public void TestTimedOut()
@@ -37,5 +39,68 @@ internal class StopwatchExtensionsTest
         Stopwatch NullWatch = Sample.CreateNull<Stopwatch>();
 
         Assert.That(() => NullWatch.IsTimedOut(TimeSpan.Zero), Throws.ArgumentNullException.With.Property(nameof(ArgumentNullException.ParamName)).EqualTo("stopwatch"));
+    }
+
+    [Test]
+    public void TestSleep()
+    {
+        TimeSpan Duration = TimeSpan.FromMilliseconds(1);
+
+        Assert.That(Duration.Sleep(), Is.EqualTo(Duration));
+    }
+
+    [Test]
+    public void TestSleepWithInvalidDuration()
+    {
+        TimeSpan Duration = TimeSpan.FromMilliseconds(-2);
+
+        Assert.That(() => Duration.Sleep(), Throws.InstanceOf<ArgumentOutOfRangeException>());
+    }
+
+    [Test]
+    public async Task TestDelay()
+    {
+        TimeSpan Duration = TimeSpan.FromMilliseconds(1);
+
+        TimeSpan Result = await Duration.Delay().ConfigureAwait(false);
+
+        Assert.That(Result, Is.EqualTo(Duration));
+    }
+
+    [Test]
+    public async Task TestDelayWithInvalidDuration()
+    {
+        TimeSpan Duration = TimeSpan.FromMilliseconds(-2);
+
+        await Assert.ThatAsync(() => Duration.Delay(), Throws.InstanceOf<ArgumentOutOfRangeException>()).ConfigureAwait(false);
+    }
+
+    [Test]
+    public async Task TestDelayWithCancellationToken()
+    {
+        TimeSpan Duration = TimeSpan.FromMilliseconds(1);
+
+        TimeSpan Result = await Duration.Delay(CancellationToken.None).ConfigureAwait(false);
+
+        Assert.That(Result, Is.EqualTo(Duration));
+    }
+
+    [Test]
+    public async Task TestDelayCanceled()
+    {
+        TimeSpan Duration = TimeSpan.FromHours(1);
+        using CancellationTokenSource Source = new();
+
+        await Source.CancelAsync().ConfigureAwait(false);
+
+        await Assert.ThatAsync(() => Duration.Delay(Source.Token), Throws.InstanceOf<TaskCanceledException>()).ConfigureAwait(false);
+    }
+
+    [Test]
+    public async Task TestDelayWithCancellationTokenAndInvalidDuration()
+    {
+        TimeSpan Duration = TimeSpan.FromMilliseconds(-2);
+
+        await Assert.ThatAsync(() => Duration.Delay(CancellationToken.None), Throws.InstanceOf<ArgumentOutOfRangeException>()).ConfigureAwait(false);
     }
 }
