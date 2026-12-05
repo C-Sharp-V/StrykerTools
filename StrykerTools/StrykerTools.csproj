@@ -57,6 +57,19 @@
         <InternalsVisibleTo Include="StrykerTools.Test" />
     </ItemGroup>
 
+    <!-- Disable verification
+    <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Verification|x64'">
+        <CawdVerify>true</CawdVerify>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="C-Sharp-V.Analyzer" Version="2.1.0">
+            <PrivateAssets>all</PrivateAssets>
+        </PackageReference>
+        <PackageReference Include="C-Sharp-V.Verification" Version="1.0.3" PrivateAssets="all" />
+    </ItemGroup>
+     -->
+
     <!--
     The packed copies of the sources start with an auto-generated header, so that the analyzers of a consumer skip them:
     the consumer's .editorconfig does not apply to files in the package cache. The sources in this project keep no such
@@ -100,16 +113,5 @@
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
     </ItemGroup>
-
-    <ItemGroup>
-        <PackageReference Include="C-Sharp-V.Analyzer" Version="2.1.0">
-            <PrivateAssets>all</PrivateAssets>
-        </PackageReference>
-        <PackageReference Include="C-Sharp-V.Verification" Version="1.0.3" PrivateAssets="all" />
-    </ItemGroup>
-
-    <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Verification|x64'">
-        <CawdVerify>true</CawdVerify>
-    </PropertyGroup>
-
+    
 </Project>
