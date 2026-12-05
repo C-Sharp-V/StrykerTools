@@ -57,6 +57,11 @@
         <InternalsVisibleTo Include="StrykerTools.Test" />
     </ItemGroup>
 
+    <!-- The samples show how to use the extensions. They are not packed, and they use features that .NET Standard 2.0 lacks. -->
+    <ItemGroup Condition="'$(TargetFramework)'=='netstandard2.0'">
+        <Compile Remove="Samples\**" />
+    </ItemGroup>
+
     <!-- Disable verification
     <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Verification|x64'">
         <CawdVerify>true</CawdVerify>
@@ -82,7 +87,7 @@
         </PropertyGroup>
 
         <ItemGroup>
-            <PackedSource Include="**\*.cs" Exclude="bin\**;obj\**" />
+            <PackedSource Include="**\*.cs" Exclude="bin\**;obj\**;Samples\**" />
         </ItemGroup>
 
         <WriteLinesToFile File="$(PackedSourceDir)%(PackedSource.RecursiveDir)%(PackedSource.Filename)%(PackedSource.Extension)"
