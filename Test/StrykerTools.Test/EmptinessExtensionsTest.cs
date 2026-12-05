@@ -65,4 +65,8 @@ internal class EmptinessExtensionsTest
 
         Assert.That(() => NullText.IsEmpty, Throws.ArgumentNullException.With.Property(nameof(ArgumentNullException.ParamName)).EqualTo("text"));
     }
+
+    [Test]
+    public void TestNone()
+        => Assert.That(string.None, Is.EqualTo(string.Empty));
 }

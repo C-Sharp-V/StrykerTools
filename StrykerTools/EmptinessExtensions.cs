@@ -4,7 +4,7 @@ using System;
 using System.Collections.Generic;
 
 /// <summary>
-/// Provides the <c>IsEmpty</c> property to collections and strings.
+/// Provides the <c>IsEmpty</c> property to collections and strings, and the <c>string.None</c> property.
 /// </summary>
 internal static class EmptinessExtensions
 {
@@ -24,5 +24,14 @@ internal static class EmptinessExtensions
         /// </summary>
         /// <precondition cref="ArgumentNullException" condition="text is not null"><paramref name="text"/> is <see langword="null"/>.</precondition>
         public bool IsEmpty => (text ?? throw new ArgumentNullException(nameof(text))).Length == 0;
+    }
+
+    extension(string)
+    {
+        /// <summary>
+        /// Gets the empty string, like <see cref="string.Empty"/>, but in a form that Stryker does not mutate.
+        /// Use it to clear an <c>out</c> string that the caller does not read when the method fails.
+        /// </summary>
+        public static string None => string.Empty;
     }
 }
