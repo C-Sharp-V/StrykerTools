@@ -1,5 +1,24 @@
 # Stryker Tools
 
-Stryker.NET mutates common checks, such as testing whether a collection is empty, whether a length is not zero, whether a search found an item, whether a timeout has elapsed, waiting for a duration, extracting a byte from an integer, or clearing an `out` string, into equivalent mutants that no test can kill. This source-only package provides extensions for these operations (`IsEmpty`, `IsNonZero`, `IsFound`, `IsTimedOut`, `Sleep`, `Delay`, `ByteAt`, `string.None`), so that code using them needs no `// Stryker disable` comments.
+Stryker.NET mutates some common operations into equivalent mutants that no test can kill. This source-only package provides extensions for these operations, so that code using them needs no `// Stryker disable` comments:
+
+- `IsEmpty`: tests whether a collection or a string is empty.
+- `IsNonZero`: tests whether a length is not zero.
+- `IsFound`: tests whether a search found an item.
+- `IsTimedOut`: tests whether a timeout has elapsed.
+- `Sleep` and `Delay`: wait for a duration.
+- `ByteAt`: extracts a byte from an integer.
+- `FirstItem`: gets the first item of a collection or a dictionary.
+- `string.None`: clears an `out` string.
 
 The extensions are written as C# 14 extension members, so the package requires C# 14 or later.
+
+## Usage
+
+To use the tools, import the `C-Sharp-V.StrykerTools` package, with `PrivateAssets` set to `All` since it contains only source code.
+
+```
+<PackageReference Include="C-Sharp-V.StrykerTools" Version="1.5.0" PrivateAssets="All" />
+```
+
+Finally, add the `using CSharpV.StrykerTools;` directive at the top of files that use these tools.

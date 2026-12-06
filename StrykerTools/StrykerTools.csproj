@@ -9,15 +9,15 @@
         <AssemblyName>CSharpV.StrykerTools</AssemblyName>
         <RootNamespace>CSharpV.StrykerTools</RootNamespace>
         <PackageId>C-Sharp-V.StrykerTools</PackageId>
-        <Version>1.4.0</Version>
+        <Version>1.5.0</Version>
         <Authors>David Le Bansais</Authors>
         <Company>C-Sharp-V</Company>
         <Product />
         <Title>C#V Stryker Tools</Title>
         <Description>Source-only extensions that prevent undue mutations by Stryker.</Description>
         <Copyright>Copyright © 2026 C-Sharp-V</Copyright>
-        <AssemblyVersion>1.4.0.7</AssemblyVersion>
-        <FileVersion>1.4.0.7</FileVersion>
+        <AssemblyVersion>1.5.0.8</AssemblyVersion>
+        <FileVersion>1.5.0.8</FileVersion>
         <RepositoryUrl>https://github.com/C-Sharp-V/StrykerTools</RepositoryUrl>
         <SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
 

@@ -108,4 +108,22 @@ internal class UsageSampleTest
 
         Assert.That(UsageSample.ToBigEndian(-2), Is.EqualTo(Expected));
     }
+
+    [Test]
+    public void TestGetFirstName()
+    {
+        const string FirstName = "a";
+
+        SortedDictionary<int, string> NameTable = new() { [2] = "b", [1] = FirstName };
+
+        Assert.That(UsageSample.GetFirstName(NameTable), Is.EqualTo(FirstName));
+    }
+
+    [Test]
+    public void TestGetFirstNameEmpty()
+    {
+        SortedDictionary<int, string> NameTable = [];
+
+        Assert.That(UsageSample.GetFirstName(NameTable), Is.EqualTo("Default"));
+    }
 }
