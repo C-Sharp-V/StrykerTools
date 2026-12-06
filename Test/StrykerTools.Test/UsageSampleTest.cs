@@ -2,6 +2,7 @@ namespace CSharpV.StrykerTools.Test;
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -92,6 +93,28 @@ internal class UsageSampleTest
     [Test]
     public async Task TestWaitUntilAsyncTimedOut()
         => Assert.That(await UsageSample.WaitUntilAsync(() => false, TimeSpan.Zero, CancellationToken.None).ConfigureAwait(false), Is.False);
+
+    [Test]
+    public void TestWaitUntilElapsed()
+    {
+        TimeSpan Duration = TimeSpan.FromMilliseconds(50);
+        Stopwatch Watch = Stopwatch.StartNew();
+
+        UsageSample.WaitUntilElapsed(Watch, Duration);
+
+        // Thread.Sleep may wake up slightly early, so the test only checks that the method waited.
+        Assert.That(Watch.Elapsed, Is.GreaterThan(Duration / 2));
+    }
+
+    [Test]
+    public void TestWaitUntilElapsedAlreadyElapsed()
+    {
+        Stopwatch Watch = new();
+
+        UsageSample.WaitUntilElapsed(Watch, TimeSpan.Zero);
+
+        Assert.That(Watch.Elapsed, Is.EqualTo(TimeSpan.Zero));
+    }
 
     [Test]
     public void TestToBigEndian()

@@ -42,6 +42,54 @@ internal class TimerExtensionsTest
     }
 
     [Test]
+    public void TestTimedOutWithRemaining()
+    {
+        Stopwatch Watch = Stopwatch.StartNew();
+
+        bool Result = Watch.IsTimedOut(TimeSpan.Zero, out TimeSpan Remaining);
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(Result, Is.True);
+        Assert.That(Remaining, Is.EqualTo(TimeSpan.Zero));
+    }
+
+    [Test]
+    public void TestTimedOutAtBoundaryWithRemaining()
+    {
+        Stopwatch Watch = new();
+
+        bool Result = Watch.IsTimedOut(TimeSpan.Zero, out TimeSpan Remaining);
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(Result, Is.True);
+        Assert.That(Remaining, Is.EqualTo(TimeSpan.Zero));
+    }
+
+    [Test]
+    public void TestNotTimedOutWithRemaining()
+    {
+        TimeSpan Timeout = TimeSpan.FromHours(1);
+        Stopwatch Watch = Stopwatch.StartNew();
+
+        _ = TimeSpan.FromMilliseconds(1).Sleep();
+        Watch.Stop();
+
+        bool Result = Watch.IsTimedOut(Timeout, out TimeSpan Remaining);
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(Result, Is.False);
+        Assert.That(Remaining, Is.EqualTo(Timeout - Watch.Elapsed));
+    }
+
+    [Test]
+    public void TestNullStopwatchWithRemaining()
+    {
+        Stopwatch NullWatch = Sample.CreateNull<Stopwatch>();
+
+        Assert.That(() => NullWatch.IsTimedOut(TimeSpan.Zero, out _), Throws.ArgumentNullException.With.Property(nameof(ArgumentNullException.ParamName)).EqualTo("stopwatch"));
+    }
+
+    [Test]
     public void TestSleep()
     {
         TimeSpan Duration = TimeSpan.FromMilliseconds(1);

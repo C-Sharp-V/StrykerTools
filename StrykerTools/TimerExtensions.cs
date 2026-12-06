@@ -20,6 +20,24 @@ internal static class TimerExtensions
         /// <returns><see langword="true"/> if the elapsed time is greater than or equal to <paramref name="timeout"/>; otherwise, <see langword="false"/>.</returns>
         /// <precondition cref="ArgumentNullException" condition="stopwatch is not null"><paramref name="stopwatch"/> is <see langword="null"/>.</precondition>
         public bool IsTimedOut(TimeSpan timeout) => (stopwatch ?? throw new ArgumentNullException(nameof(stopwatch))).Elapsed >= timeout;
+
+        /// <summary>
+        /// Checks whether the time measured by the stopwatch has reached a timeout, and gets the time remaining before it does.
+        /// </summary>
+        /// <param name="timeout">The timeout.</param>
+        /// <param name="remaining">The time remaining before the timeout, or <see cref="TimeSpan.Zero"/> if it has been reached.</param>
+        /// <returns><see langword="true"/> if the elapsed time is greater than or equal to <paramref name="timeout"/>; otherwise, <see langword="false"/>.</returns>
+        /// <precondition cref="ArgumentNullException" condition="stopwatch is not null"><paramref name="stopwatch"/> is <see langword="null"/>.</precondition>
+        public bool IsTimedOut(TimeSpan timeout, out TimeSpan remaining)
+        {
+            TimeSpan Elapsed = (stopwatch ?? throw new ArgumentNullException(nameof(stopwatch))).Elapsed;
+
+            // A single comparison decides both results: a separate Elapsed < timeout would have an equivalent mutant Elapsed <= timeout.
+            bool HasTimedOut = Elapsed >= timeout;
+
+            remaining = HasTimedOut ? TimeSpan.Zero : timeout - Elapsed;
+            return HasTimedOut;
+        }
 #pragma warning restore CA2208
     }
 

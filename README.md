@@ -18,7 +18,7 @@ The file `StrykerTools/Samples/UsageSample.cs` uses each extension in code where
 To use the tools, import the `C-Sharp-V.StrykerTools` package, with `PrivateAssets` set to `All` since it contains only source code.
 
 ```
-<PackageReference Include="C-Sharp-V.StrykerTools" Version="1.5.0" PrivateAssets="All" />
+<PackageReference Include="C-Sharp-V.StrykerTools" Version="1.5.1" PrivateAssets="All" />
 ```
 
 Finally, add the `using CSharpV.StrykerTools;` directive at the top of files that use these tools.
@@ -78,6 +78,17 @@ while (!IsReady && !Watch.IsTimedOut(MaxWait))
 ```
 
 With `stopwatch.Elapsed >= timeout`, Stryker mutates `>=` into `>`. The two differ only when the elapsed time is exactly equal to the timeout, which no test can arrange, so the mutant survives.
+
+`IsTimedOut(timeout, out remaining)` also returns the time remaining before the timeout, or `TimeSpan.Zero` when it has been reached.
+
+```csharp
+using CSharpV.StrykerTools;
+
+if (!Watch.IsTimedOut(MinDuration, out TimeSpan Remaining))
+    _ = Remaining.Sleep();
+```
+
+With `if (Watch.Elapsed < MinDuration)`, Stryker mutates `<` into `<=`. When the elapsed time is exactly `MinDuration`, the remaining time is zero and waiting for it changes nothing, so the mutant survives.
 
 ### Sleep
 
