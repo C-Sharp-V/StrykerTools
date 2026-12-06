@@ -110,6 +110,18 @@ internal static class UsageSample
     }
 
     /// <summary>
+    /// Waits until a duration has elapsed since a stopwatch was started.
+    /// </summary>
+    /// <param name="watch">The stopwatch.</param>
+    /// <param name="duration">The duration.</param>
+    internal static void WaitUntilElapsed(Stopwatch watch, TimeSpan duration)
+    {
+        // When the elapsed time is exactly the duration, there is nothing left to wait, so with watch.Elapsed < duration, the mutant watch.Elapsed <= duration would survive.
+        if (!watch.IsTimedOut(duration, out TimeSpan Remaining))
+            _ = Remaining.Sleep();
+    }
+
+    /// <summary>
     /// Gets the bytes of a value, starting with the most significant.
     /// </summary>
     /// <param name="value">The value.</param>

@@ -5,7 +5,7 @@ Stryker.NET mutates some common operations into equivalent mutants that no test 
 - `IsEmpty`: tests whether a collection or a string is empty.
 - `IsNonZero`: tests whether a length is not zero.
 - `IsFound`: tests whether a search found an item.
-- `IsTimedOut`: tests whether a timeout has elapsed.
+- `IsTimedOut`: tests whether a timeout has elapsed, and can also return the time remaining.
 - `Sleep` and `Delay`: wait for a duration.
 - `ByteAt`: extracts a byte from an integer.
 - `FirstItem`: gets the first item of a collection or a dictionary.
@@ -18,7 +18,7 @@ The extensions are written as C# 14 extension members, so the package requires C
 To use the tools, import the `C-Sharp-V.StrykerTools` package, with `PrivateAssets` set to `All` since it contains only source code.
 
 ```
-<PackageReference Include="C-Sharp-V.StrykerTools" Version="1.5.0" PrivateAssets="All" />
+<PackageReference Include="C-Sharp-V.StrykerTools" Version="1.5.1" PrivateAssets="All" />
 ```
 
 Finally, add the `using CSharpV.StrykerTools;` directive at the top of files that use these tools.
