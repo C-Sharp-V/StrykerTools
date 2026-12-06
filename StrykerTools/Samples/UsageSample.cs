@@ -119,4 +119,18 @@ internal static class UsageSample
     /// </remarks>
     internal static byte[] ToBigEndian(int value)
         => [value.ByteAt(3), value.ByteAt(2), value.ByteAt(1), value.ByteAt(0)];
+
+    /// <summary>
+    /// Gets the name with the smallest identifier, adding a default name to the table when it is empty.
+    /// </summary>
+    /// <param name="nameTable">The names, by identifier.</param>
+    /// <returns>The name with the smallest identifier.</returns>
+    internal static string GetFirstName(SortedDictionary<int, string> nameTable)
+    {
+        if (nameTable.IsEmpty)
+            nameTable.Add(0, "Default");
+
+        // The table is never empty here, so with nameTable.First(), the mutant nameTable.FirstOrDefault() would survive.
+        return nameTable.FirstItem().Value;
+    }
 }

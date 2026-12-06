@@ -5,7 +5,7 @@
 [![CodeFactor](https://www.codefactor.io/repository/github/c-sharp-v/strykertools/badge)](https://www.codefactor.io/repository/github/c-sharp-v/strykertools)
 [![NuGet](https://img.shields.io/nuget/v/C-Sharp-V.StrykerTools.svg)](https://www.nuget.org/packages/C-Sharp-V.StrykerTools)
 
-Stryker.NET mutates common checks, such as testing whether a collection is empty, whether a length is not zero, whether a search found an item, whether a timeout has elapsed, waiting for a duration, extracting a byte from an integer, or clearing an `out` string, into equivalent mutants that no test can kill. This source-only package provides extensions for these operations (`IsEmpty`, `IsNonZero`, `IsFound`, `IsTimedOut`, `Sleep`, `Delay`, `ByteAt`, `string.None`), so that code using them needs no `// Stryker disable` comments.
+Stryker.NET mutates common checks, such as testing whether a collection is empty, whether a length is not zero, whether a search found an item, whether a timeout has elapsed, waiting for a duration, extracting a byte from an integer, getting the first item of a collection, or clearing an `out` string, into equivalent mutants that no test can kill. This source-only package provides extensions for these operations (`IsEmpty`, `IsNonZero`, `IsFound`, `IsTimedOut`, `Sleep`, `Delay`, `ByteAt`, `FirstItem`, `string.None`), so that code using them needs no `// Stryker disable` comments.
 
 The extensions are written as C# 14 extension members, so the package requires C# 14 or later.
 
@@ -13,33 +13,51 @@ The comparisons and operators move into the extensions. The sources of this pack
 
 The file `StrykerTools/Samples/UsageSample.cs` uses each extension in code where the usual operator would give a mutant that no test can kill, and the mutation tests of this repository check that no mutant survives in it. The sample is not packed.
 
-## IsEmpty
+## Usage
+
+To use the tools, import the `C-Sharp-V.StrykerTools` package, with `PrivateAssets` set to `All` since it contains only source code.
+
+```
+<PackageReference Include="C-Sharp-V.StrykerTools" Version="1.5.0" PrivateAssets="All" />
+```
+
+Finally, add the `using CSharpV.StrykerTools;` directive at the top of files that use these tools.
+
+## Tools
+
+### IsEmpty
 
 `IsEmpty` is a property of collections (`IReadOnlyCollection<T>`) and strings. It is `true` when the collection has no element or the string has no character, and it replaces `Count == 0` and `Length == 0`. It throws `ArgumentNullException` when the collection or the string is `null`.
 
 ```csharp
+using CSharpV.StrykerTools;
+
 if (!items.IsEmpty)
     Process(items);
 ```
 
 Write `!items.IsEmpty` instead of `items.Count > 0`: Stryker mutates `>` into `>=`, and when `Process` also works on an empty collection, the check is only a shortcut, so that mutant gives the same result and survives.
 
-## IsNonZero
+### IsNonZero
 
 `IsNonZero` is a property of `int`. It is `true` when the value is greater than 0, and it replaces `length > 0`, typically on a `Length` or a `Count`.
 
 ```csharp
+using CSharpV.StrykerTools;
+
 if (text.Length.IsNonZero)
     builder.Append(text);
 ```
 
 With `text.Length > 0`, Stryker mutates `>` into `>=`. Appending an empty string changes nothing, so the mutant gives the same result and survives.
 
-## IsFound
+### IsFound
 
 `IsFound` is a property of `int`. It is `true` when the value is not -1, and it replaces `index != -1` or `index >= 0` on the result of a search method such as `IndexOf`.
 
 ```csharp
+using CSharpV.StrykerTools;
+
 // A key has at least one character, so the separator is searched after the first one.
 int Index = text.IndexOf('=', 1);
 if (Index.IsFound)
@@ -48,22 +66,26 @@ if (Index.IsFound)
 
 With `Index >= 0`, Stryker mutates `>=` into `>`. When the item can never be at position 0, as here, that mutant gives the same result and survives.
 
-## IsTimedOut
+### IsTimedOut
 
 `IsTimedOut(timeout)` is a method of `Stopwatch`. It returns `true` when the elapsed time is greater than or equal to `timeout`, and it replaces `stopwatch.Elapsed >= timeout`. It throws `ArgumentNullException` when the stopwatch is `null`.
 
 ```csharp
+using CSharpV.StrykerTools;
+
 while (!IsReady && !Watch.IsTimedOut(MaxWait))
     _ = TimeSpan.FromMilliseconds(10).Sleep();
 ```
 
 With `stopwatch.Elapsed >= timeout`, Stryker mutates `>=` into `>`. The two differ only when the elapsed time is exactly equal to the timeout, which no test can arrange, so the mutant survives.
 
-## Sleep
+### Sleep
 
 `Sleep()` is a method of `TimeSpan`. It suspends the current thread for that duration by calling `Thread.Sleep`, then returns the duration.
 
 ```csharp
+using CSharpV.StrykerTools;
+
 _ = TimeSpan.FromMilliseconds(10).Sleep();
 ```
 
@@ -71,11 +93,13 @@ Stryker removes a statement such as `Thread.Sleep(duration);`. The code then onl
 
 The duration must be `Timeout.InfiniteTimeSpan`, or between zero and `int.MaxValue` milliseconds; otherwise `Sleep` throws `ArgumentOutOfRangeException`.
 
-## Delay
+### Delay
 
 `Delay()` and `Delay(cancellationToken)` are methods of `TimeSpan`. They wait asynchronously for that duration by calling `Task.Delay`, then return the duration.
 
 ```csharp
+using CSharpV.StrykerTools;
+
 _ = await TimeSpan.FromMilliseconds(10).Delay(cancellationToken);
 ```
 
@@ -83,17 +107,36 @@ As with `Sleep`, Stryker removes a statement such as `await Task.Delay(duration)
 
 The duration must be in the same range as for `Sleep`; otherwise `Delay` throws `ArgumentOutOfRangeException`. When `cancellationToken` is canceled before the duration has elapsed, `Delay` throws `TaskCanceledException`.
 
-## ByteAt
+### ByteAt
 
 `ByteAt(index)` is a method of `int` and `long`. It returns one of the bytes of the value, starting with the least significant at index 0, and it replaces `(byte)(value >> (index * 8))`. The index must be from 0 to 3 for an `int` and from 0 to 7 for a `long`; otherwise `ByteAt` throws `ArgumentOutOfRangeException`.
 
 ```csharp
+using CSharpV.StrykerTools;
+
 byte High = value.ByteAt(3);
 ```
 
 With `(byte)(value >> 24)`, Stryker mutates the signed shift `>>` into the unsigned shift `>>>`. The two shifts differ only in the bits they add on the left, which the cast to `byte` drops, so the mutant gives the same result and survives.
 
-## string.None
+### FirstItem
+
+`FirstItem()` is a method of sequences (`IEnumerable<T>`), such as collections and dictionaries. It returns the first item, and it replaces `First()`. It throws `InvalidOperationException` when the sequence is empty, and `ArgumentNullException` when it is `null`.
+
+```csharp
+using CSharpV.StrykerTools;
+
+if (nameTable.IsEmpty)
+    nameTable.Add(0, "Default");
+
+string FirstName = nameTable.FirstItem().Value;
+```
+
+With `nameTable.First()`, Stryker mutates `First()` into `FirstOrDefault()`. The two differ only when the sequence is empty: when it always has at least one item, as here, the mutant gives the same result and survives. A list or an array avoids this mutation with `[0]`, but other collections have no index, and on a dictionary `[0]` looks up a key, not a position.
+
+On a dictionary, the item is an entry, a `KeyValuePair<TKey, TValue>`. To get only the first key or the first value, call `FirstItem()` on the `Keys` or `Values` collection, or read `Key` or `Value` from the entry.
+
+### string.None
 
 `string.None` is the empty string, the same value as `string.Empty`. The only difference is that Stryker does not mutate it.
 
