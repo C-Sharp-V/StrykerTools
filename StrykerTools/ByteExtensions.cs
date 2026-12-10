@@ -18,8 +18,8 @@ internal static class ByteExtensions
         /// <precondition cref="ArgumentOutOfRangeException" condition="index &gt;= 0 &amp;&amp; index &lt;= 3"><paramref name="index"/> is negative or greater than 3.</precondition>
         public byte ByteAt(int index)
             => index is >= 0 and <= 3
-            ? unchecked((byte)(value >> (index * 8)))
-            : throw new ArgumentOutOfRangeException(nameof(index));
+                ? unchecked((byte)(value >> (index * 8)))
+                : throw new ArgumentOutOfRangeException(nameof(index));
     }
 
     // Stryker disable Bitwise : the low byte of a signed and of an unsigned right shift is the same, so >> mutated to >>> cannot be killed.
@@ -33,7 +33,7 @@ internal static class ByteExtensions
         /// <precondition cref="ArgumentOutOfRangeException" condition="index &gt;= 0 &amp;&amp; index &lt;= 7"><paramref name="index"/> is negative or greater than 7.</precondition>
         public byte ByteAt(int index)
             => index is >= 0 and <= 7
-            ? unchecked((byte)(value >> (index * 8)))
-            : throw new ArgumentOutOfRangeException(nameof(index));
+                ? unchecked((byte)(value >> (index * 8)))
+                : throw new ArgumentOutOfRangeException(nameof(index));
     }
 }
