@@ -3,6 +3,7 @@
 [![Build status](https://ci.appveyor.com/api/projects/status/vd6iuorfgr6ffqfg?svg=true)](https://ci.appveyor.com/project/dlebansais/strykertools)
 [![codecov](https://codecov.io/gh/C-Sharp-V/StrykerTools/graph/badge.svg?token=B933B5Z1DF)](https://codecov.io/gh/C-Sharp-V/StrykerTools)
 [![CodeFactor](https://www.codefactor.io/repository/github/c-sharp-v/strykertools/badge)](https://www.codefactor.io/repository/github/c-sharp-v/strykertools)
+[![Mutation testing badge](https://img.shields.io/endpoint?style=flat&url=https%3A%2F%2Fbadge-api.stryker-mutator.io%2Fgithub.com%2FC-Sharp-V%2FStrykerTools%2Fmaster)](https://dashboard.stryker-mutator.io/reports/github.com/C-Sharp-V/StrykerTools/master)
 [![NuGet](https://img.shields.io/nuget/v/C-Sharp-V.StrykerTools.svg)](https://www.nuget.org/packages/C-Sharp-V.StrykerTools)
 
 Stryker.NET mutates common checks, such as testing whether a collection is empty, whether a length is not zero, whether a search found an item, whether a timeout has elapsed, waiting for a duration, extracting a byte from an integer, getting the first item of a collection, or clearing an `out` string, into equivalent mutants that no test can kill. This source-only package provides extensions for these operations (`IsEmpty`, `IsNonZero`, `IsFound`, `IsTimedOut`, `Sleep`, `Delay`, `ByteAt`, `FirstItem`, `string.None`), so that code using them needs no `// Stryker disable` comments.
