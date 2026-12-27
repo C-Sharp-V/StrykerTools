@@ -11,6 +11,7 @@ using System.Threading.Tasks;
 /// Shows code that uses the extensions of this package in places where the usual operators would give mutants that no test can kill.
 /// The mutation tests check that no mutant survives in this code. This file is not packed, and is compiled only for .NET 10.
 /// </summary>
+/// <unverified/>
 internal static class UsageSample
 {
     private static readonly TimeSpan PollInterval = TimeSpan.FromMilliseconds(1);

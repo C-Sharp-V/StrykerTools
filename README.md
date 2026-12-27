@@ -19,7 +19,7 @@ The file `StrykerTools/Samples/UsageSample.cs` uses each extension in code where
 To use the tools, import the `C-Sharp-V.StrykerTools` package, with `PrivateAssets` set to `All` since it contains only source code.
 
 ```
-<PackageReference Include="C-Sharp-V.StrykerTools" Version="1.5.1" PrivateAssets="All" />
+<PackageReference Include="C-Sharp-V.StrykerTools" Version="1.6.0" PrivateAssets="All" />
 ```
 
 Finally, add the `using CSharpV.StrykerTools;` directive at the top of files that use these tools.
@@ -133,7 +133,7 @@ With `(byte)(value >> 24)`, Stryker mutates the signed shift `>>` into the unsig
 
 ### FirstItem
 
-`FirstItem()` is a method of sequences (`IEnumerable<T>`), such as collections and dictionaries. It returns the first item, and it replaces `First()`. It throws `InvalidOperationException` when the sequence is empty, and `ArgumentNullException` when it is `null`.
+`FirstItem()` is a method of sequences (`IEnumerable<T>`), such as collections and dictionaries. It returns the first item, and it replaces `First()`. It throws `ArgumentException` when the sequence is empty, unlike `First()`, which throws `InvalidOperationException`. It throws `ArgumentNullException` when the sequence is `null`.
 
 ```csharp
 using CSharpV.StrykerTools;
@@ -147,6 +147,8 @@ string FirstName = nameTable.FirstItem().Value;
 With `nameTable.First()`, Stryker mutates `First()` into `FirstOrDefault()`. The two differ only when the sequence is empty: when it always has at least one item, as here, the mutant gives the same result and survives. A list or an array avoids this mutation with `[0]`, but other collections have no index, and on a dictionary `[0]` looks up a key, not a position.
 
 On a dictionary, the item is an entry, a `KeyValuePair<TKey, TValue>`. To get only the first key or the first value, call `FirstItem()` on the `Keys` or `Values` collection, or read `Key` or `Value` from the entry.
+
+There are two versions of `FirstItem()`: one for collections with a known number of items (`IReadOnlyCollection<T>`), and one for the other sequences, such as the result of a LINQ query. The compiler selects the version from the type of the sequence. They return the same item, and differ only in their contract for the C#V verification: the precondition is `items.Count > 0` for a collection, and `items.Any()` for another sequence.
 
 ### string.None
 

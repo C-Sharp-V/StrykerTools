@@ -9,15 +9,15 @@
         <AssemblyName>CSharpV.StrykerTools</AssemblyName>
         <RootNamespace>CSharpV.StrykerTools</RootNamespace>
         <PackageId>C-Sharp-V.StrykerTools</PackageId>
-        <Version>1.5.1</Version>
+        <Version>1.6.0</Version>
         <Authors>David Le Bansais</Authors>
         <Company>C-Sharp-V</Company>
         <Product />
         <Title>C#V Stryker Tools</Title>
         <Description>Source-only extensions that prevent undue mutations by Stryker.</Description>
         <Copyright>Copyright © 2026 C-Sharp-V</Copyright>
-        <AssemblyVersion>1.5.1.9</AssemblyVersion>
-        <FileVersion>1.5.1.9</FileVersion>
+        <AssemblyVersion>1.6.0.10</AssemblyVersion>
+        <FileVersion>1.6.0.10</FileVersion>
         <RepositoryUrl>https://github.com/C-Sharp-V/StrykerTools</RepositoryUrl>
         <SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
 
@@ -62,18 +62,17 @@
         <Compile Remove="Samples\**" />
     </ItemGroup>
 
-    <!-- Disable verification
-    <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Verification|x64'">
+    <!-- Only .NET 10 is verified: the sources are the same for .NET Standard 2.0, where TimeSpan is not a readonly structure. -->
+    <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Verification|x64' And '$(TargetFramework)'!='netstandard2.0'">
         <CawdVerify>true</CawdVerify>
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="C-Sharp-V.Analyzer" Version="2.1.0">
+        <PackageReference Include="C-Sharp-V.Analyzer" Version="2.3.2">
             <PrivateAssets>all</PrivateAssets>
         </PackageReference>
-        <PackageReference Include="C-Sharp-V.Verification" Version="1.0.3" PrivateAssets="all" />
+        <PackageReference Include="C-Sharp-V.Verification" Version="1.2.6" PrivateAssets="all" />
     </ItemGroup>
-     -->
 
     <!--
     The packed copies of the sources start with an auto-generated header, so that the analyzers of a consumer skip them:
