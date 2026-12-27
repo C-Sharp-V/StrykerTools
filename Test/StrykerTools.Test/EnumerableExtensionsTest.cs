@@ -2,6 +2,8 @@ namespace CSharpV.StrykerTools.Test;
 
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
+using System.Linq;
 using NUnit.Framework;
 
 [TestFixture]
@@ -37,15 +39,48 @@ internal class EnumerableExtensionsTest
     }
 
     [Test]
-    public void TestEmpty()
+    public void TestImmutableArray()
     {
-        List<int> ItemList = [];
+        ImmutableArray<int> Items = [2, 1, 3];
 
-        Assert.That(ItemList.FirstItem, Throws.InvalidOperationException);
+        Assert.That(Items.FirstItem(), Is.EqualTo(2));
     }
 
     [Test]
-    public void TestNull()
+    public void TestQuery()
+    {
+        List<int> ItemList = [2, 1, 3];
+
+        Assert.That(ItemList.Where(item => item < 3).FirstItem(), Is.EqualTo(2));
+    }
+
+    [Test]
+    public void TestEmptyCollection()
+    {
+        List<int> ItemList = [];
+
+        Assert.That(ItemList.FirstItem, Throws.ArgumentException.With.Message.StartsWith("The collection is empty.").And.Property(nameof(ArgumentException.ParamName)).EqualTo("items"));
+    }
+
+    // The message shows that the call on a query uses the version for sequences.
+    [Test]
+    public void TestEmptyQuery()
+    {
+        List<int> ItemList = [2, 1, 3];
+
+        Assert.That(ItemList.Where(item => item > 3).FirstItem, Throws.ArgumentException.With.Message.StartsWith("The sequence is empty.").And.Property(nameof(ArgumentException.ParamName)).EqualTo("items"));
+    }
+
+    [Test]
+    public void TestNullCollection()
+    {
+        IReadOnlyCollection<int> NullItems = Sample.CreateNull<IReadOnlyCollection<int>>();
+
+        Assert.That(NullItems.FirstItem, Throws.ArgumentNullException.With.Property(nameof(ArgumentNullException.ParamName)).EqualTo("items"));
+    }
+
+    [Test]
+    public void TestNullSequence()
     {
         IEnumerable<int> NullItems = Sample.CreateNull<IEnumerable<int>>();
 

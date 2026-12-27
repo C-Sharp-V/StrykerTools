@@ -28,6 +28,7 @@ internal static class TimerExtensions
         /// <param name="remaining">The time remaining before the timeout, or <see cref="TimeSpan.Zero"/> if it has been reached.</param>
         /// <returns><see langword="true"/> if the elapsed time is greater than or equal to <paramref name="timeout"/>; otherwise, <see langword="false"/>.</returns>
         /// <precondition cref="ArgumentNullException" condition="stopwatch is not null"><paramref name="stopwatch"/> is <see langword="null"/>.</precondition>
+        /// <postcondition condition="result || (remaining &gt; TimeSpan.Zero &amp;&amp; remaining &lt;= timeout)"/>
         public bool IsTimedOut(TimeSpan timeout, out TimeSpan remaining)
         {
             TimeSpan Elapsed = (stopwatch ?? throw new ArgumentNullException(nameof(stopwatch))).Elapsed;
