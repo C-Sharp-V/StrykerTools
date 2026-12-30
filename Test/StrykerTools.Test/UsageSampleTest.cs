@@ -83,6 +83,10 @@ internal class UsageSampleTest
         => Assert.That(UsageSample.WaitUntil(() => false, TimeSpan.Zero), Is.False);
 
     [Test]
+    public void TestWaitUntilNoTimeout()
+        => Assert.That(() => UsageSample.WaitUntil(() => true, TimeSpan.MaxValue), Throws.InstanceOf<ArgumentOutOfRangeException>().With.Message.StartsWith("The maximum time to wait must have a limit.").And.Property(nameof(ArgumentOutOfRangeException.ParamName)).EqualTo("maxWait"));
+
+    [Test]
     public async Task TestWaitUntilAsyncMet()
     {
         int Count = 0;
@@ -93,6 +97,10 @@ internal class UsageSampleTest
     [Test]
     public async Task TestWaitUntilAsyncTimedOut()
         => Assert.That(await UsageSample.WaitUntilAsync(() => false, TimeSpan.Zero, CancellationToken.None).ConfigureAwait(false), Is.False);
+
+    [Test]
+    public void TestWaitUntilAsyncNoTimeout()
+        => Assert.That(async () => await UsageSample.WaitUntilAsync(() => true, TimeSpan.MaxValue, CancellationToken.None).ConfigureAwait(false), Throws.InstanceOf<ArgumentOutOfRangeException>().With.Message.StartsWith("The maximum time to wait must have a limit.").And.Property(nameof(ArgumentOutOfRangeException.ParamName)).EqualTo("maxWait"));
 
     [Test]
     public void TestWaitUntilElapsed()

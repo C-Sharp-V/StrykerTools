@@ -11,7 +11,6 @@ using System.Threading.Tasks;
 /// Shows code that uses the extensions of this package in places where the usual operators would give mutants that no test can kill.
 /// The mutation tests check that no mutant survives in this code. This file is not packed, and is compiled only for .NET 10.
 /// </summary>
-/// <unverified/>
 internal static class UsageSample
 {
     private static readonly TimeSpan PollInterval = TimeSpan.FromMilliseconds(1);
@@ -71,8 +70,12 @@ internal static class UsageSample
     /// <param name="condition">The condition.</param>
     /// <param name="maxWait">The maximum time to wait.</param>
     /// <returns><see langword="true"/> if the condition is met before <paramref name="maxWait"/> has elapsed; otherwise, <see langword="false"/>.</returns>
+    /// <precondition cref="ArgumentOutOfRangeException" condition="maxWait &lt; TimeSpan.MaxValue"><paramref name="maxWait"/> is <see cref="TimeSpan.MaxValue"/>, a time that is never reached.</precondition>
     internal static bool WaitUntil(Func<bool> condition, TimeSpan maxWait)
     {
+        if (maxWait == TimeSpan.MaxValue)
+            throw new ArgumentOutOfRangeException(nameof(maxWait), "The maximum time to wait must have a limit.");
+
         Stopwatch Watch = Stopwatch.StartNew();
 
         while (!condition())
@@ -94,9 +97,13 @@ internal static class UsageSample
     /// <param name="maxWait">The maximum time to wait.</param>
     /// <param name="cancellationToken">The token to monitor for a cancellation request.</param>
     /// <returns><see langword="true"/> if the condition is met before <paramref name="maxWait"/> has elapsed; otherwise, <see langword="false"/>.</returns>
+    /// <precondition cref="ArgumentOutOfRangeException" condition="maxWait &lt; TimeSpan.MaxValue"><paramref name="maxWait"/> is <see cref="TimeSpan.MaxValue"/>, a time that is never reached.</precondition>
     /// <exception cref="TaskCanceledException"><paramref name="cancellationToken"/> is canceled before the condition is met.</exception>
     internal static async Task<bool> WaitUntilAsync(Func<bool> condition, TimeSpan maxWait, CancellationToken cancellationToken)
     {
+        if (maxWait == TimeSpan.MaxValue)
+            throw new ArgumentOutOfRangeException(nameof(maxWait), "The maximum time to wait must have a limit.");
+
         Stopwatch Watch = Stopwatch.StartNew();
 
         while (!condition())
@@ -115,6 +122,7 @@ internal static class UsageSample
     /// </summary>
     /// <param name="watch">The stopwatch.</param>
     /// <param name="duration">The duration.</param>
+    /// <precondition cref="ArgumentOutOfRangeException" condition="duration.TotalMilliseconds &lt;= int.MaxValue"><paramref name="duration"/> is greater than <see cref="int.MaxValue"/> milliseconds.</precondition>
     internal static void WaitUntilElapsed(Stopwatch watch, TimeSpan duration)
     {
         // When the elapsed time is exactly the duration, there is nothing left to wait, so with watch.Elapsed < duration, the mutant watch.Elapsed <= duration would survive.

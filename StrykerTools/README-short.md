@@ -18,7 +18,7 @@ The extensions are written as C# 14 extension members, so the package requires C
 To use the tools, import the `C-Sharp-V.StrykerTools` package, with `PrivateAssets` set to `All` since it contains only source code.
 
 ```
-<PackageReference Include="C-Sharp-V.StrykerTools" Version="1.6.0" PrivateAssets="All" />
+<PackageReference Include="C-Sharp-V.StrykerTools" Version="1.6.1" PrivateAssets="All" />
 ```
 
 Finally, add the `using CSharpV.StrykerTools;` directive at the top of files that use these tools.
