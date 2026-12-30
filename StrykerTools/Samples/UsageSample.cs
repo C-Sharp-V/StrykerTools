@@ -182,20 +182,4 @@ internal static class UsageSample
         // The writer of the tests has no buffer, so with writer.Flush(), the mutant that removes the call would survive.
         _ = Always.Do(writer.Flush);
     }
-
-    /// <summary>
-    /// Checks whether a kind of time is the same everywhere.
-    /// </summary>
-    /// <param name="kind">The kind of time.</param>
-    /// <returns><see langword="true"/> if the kind is <see cref="DateTimeKind.Utc"/>; otherwise, <see langword="false"/>.</returns>
-    internal static bool IsUniversal(DateTimeKind kind)
-        => kind switch
-        {
-            DateTimeKind.Utc => true,
-            DateTimeKind.Local => false,
-            DateTimeKind.Unspecified => false,
-
-            // This arm only makes the expression complete, and no test uses it, so with false, the mutant true would survive.
-            _ => Always.False,
-        };
 }

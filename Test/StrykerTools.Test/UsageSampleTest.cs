@@ -180,10 +180,4 @@ internal class UsageSampleTest
 
         Assert.That(Writer.ToString(), Is.EqualTo(Text));
     }
-
-    [TestCase(DateTimeKind.Utc, true)]
-    [TestCase(DateTimeKind.Local, false)]
-    [TestCase(DateTimeKind.Unspecified, false)]
-    public void TestIsUniversal(DateTimeKind kind, bool expected)
-        => Assert.That(UsageSample.IsUniversal(kind), Is.EqualTo(expected));
 }
