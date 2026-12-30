@@ -30,7 +30,7 @@ internal static class EmptinessExtensions
     {
         /// <summary>
         /// Gets the empty string, like <see cref="string.Empty"/>, but in a form that Stryker does not mutate.
-        /// Use it to clear an <c>out</c> string that the caller does not read when the method fails.
+        /// Use <see cref="Always.EmptyString"/> instead, which replaces this property: it will be removed in a future major version.
         /// </summary>
         public static string None => string.Empty;
     }
