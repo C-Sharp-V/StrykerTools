@@ -6,7 +6,7 @@
 [![Mutation testing badge](https://img.shields.io/endpoint?style=flat&url=https%3A%2F%2Fbadge-api.stryker-mutator.io%2Fgithub.com%2FC-Sharp-V%2FStrykerTools%2Fmaster)](https://dashboard.stryker-mutator.io/reports/github.com/C-Sharp-V/StrykerTools/master)
 [![NuGet](https://img.shields.io/nuget/v/C-Sharp-V.StrykerTools.svg)](https://www.nuget.org/packages/C-Sharp-V.StrykerTools)
 
-Stryker.NET mutates common checks, such as testing whether a collection is empty, whether a length is not zero, whether a search found an item, whether a timeout has elapsed, waiting for a duration, extracting a byte from an integer, getting the first item of a collection, or clearing an `out` string, into equivalent mutants that no test can kill. This source-only package provides extensions for these operations (`IsEmpty`, `IsNonZero`, `IsFound`, `IsTimedOut`, `Sleep`, `Delay`, `ByteAt`, `FirstItem`, `string.None`), so that code using them needs no `// Stryker disable` comments.
+Stryker.NET mutates common checks, such as testing whether a collection is empty, whether a length is not zero, whether a search found an item, whether a timeout has elapsed, waiting for a duration, extracting a byte from an integer, getting the first item of a collection, clearing an `out` string, or disposing of an object, into equivalent mutants that no test can kill. This source-only package provides extensions for these operations (`IsEmpty`, `IsNonZero`, `IsFound`, `IsTimedOut`, `Sleep`, `Delay`, `ByteAt`, `FirstItem`, `DisposeAlways`) and constants and a method in the class `Always` (`True`, `False`, `EmptyString`, `Do`), so that code using them needs no `// Stryker disable` comments.
 
 The extensions are written as C# 14 extension members, so the package requires C# 14 or later.
 
@@ -19,7 +19,7 @@ The file `StrykerTools/Samples/UsageSample.cs` uses each extension in code where
 To use the tools, import the `C-Sharp-V.StrykerTools` package, with `PrivateAssets` set to `All` since it contains only source code.
 
 ```
-<PackageReference Include="C-Sharp-V.StrykerTools" Version="1.6.1" PrivateAssets="All" />
+<PackageReference Include="C-Sharp-V.StrykerTools" Version="1.7.0" PrivateAssets="All" />
 ```
 
 Finally, add the `using CSharpV.StrykerTools;` directive at the top of files that use these tools.
@@ -150,9 +150,55 @@ On a dictionary, the item is an entry, a `KeyValuePair<TKey, TValue>`. To get on
 
 There are two versions of `FirstItem()`: one for collections with a known number of items (`IReadOnlyCollection<T>`), and one for the other sequences, such as the result of a LINQ query. The compiler selects the version from the type of the sequence. They return the same item, and differ only in their contract for the C#V verification: the precondition is `items.Count > 0` for a collection, and `items.Any()` for another sequence.
 
-### string.None
+### DisposeAlways
 
-`string.None` is the empty string, the same value as `string.Empty`. The only difference is that Stryker does not mutate it.
+`DisposeAlways()` is a method of `IDisposable`. It calls `Dispose`, then returns `true`. It throws `ArgumentNullException` when the object is `null`.
+
+```csharp
+using CSharpV.StrykerTools;
+
+_ = Source.DisposeAlways();
+```
+
+Stryker removes a statement such as `Source.Dispose();`. When disposing of the object has no visible effect, no test can detect it and the mutant survives, but the .NET analyzers require the call. As with `Sleep`, Stryker does not remove the assignment to the discard `_`. The analyzers (CA2000 and CA2213) recognize that the object is disposed of.
+
+Do not write the call in a `catch` block that contains nothing else: Stryker also empties the whole block.
+
+### Always.Do
+
+`Always.Do(action)` runs an action, then returns `true`. It is for the other calls that Stryker removes and whose effect no test can detect. It throws `ArgumentNullException` when the action is `null`.
+
+```csharp
+using CSharpV.StrykerTools;
+
+_ = Always.Do(pipe.Disconnect);
+```
+
+Use `DisposeAlways` for `Dispose`: with `Always.Do(item.Dispose)`, the analyzers report that the object is not disposed of.
+
+### Always.True and Always.False
+
+`Always.True` and `Always.False` are constants, with the values `true` and `false`. Stryker replaces `true` with `false` and `false` with `true`, but does not mutate a constant.
+
+```csharp
+using CSharpV.StrykerTools;
+
+return kind switch
+{
+    DateTimeKind.Utc => true,
+    DateTimeKind.Local => false,
+    DateTimeKind.Unspecified => false,
+    _ => Always.False,
+};
+```
+
+The last arm only makes the expression complete. No test uses it, so with `false`, the mutant survives. Write one value per arm: Stryker also replaces an `or` between values with `and`.
+
+Use these constants only where no test can detect the change: they also hide the mutants that a test could detect.
+
+### Always.EmptyString
+
+`Always.EmptyString` is a constant, the same value as `string.Empty`. The only difference is that Stryker does not mutate it.
 
 A method that returns `false` when it fails must still assign its `out` parameters, and it usually clears them:
 
@@ -170,10 +216,13 @@ public static bool TryParse(string text, out string value)
 }
 ```
 
-Stryker mutates `string.Empty` into `"Stryker was here!"`. If no caller reads `value` when the method returns `false`, no test can detect the change and the mutant survives. Writing `value = string.None;` instead leaves nothing to mutate on that line:
+Stryker mutates `string.Empty` into `"Stryker was here!"`. If no caller reads `value` when the method returns `false`, no test can detect the change and the mutant survives. Writing `value = Always.EmptyString;` instead leaves nothing to mutate on that line:
 
-- Stryker's string mutation recognizes string literals and `string.Empty`, but not a property defined elsewhere, such as `string.None`.
-- The `string.Empty` inside `string.None` is not mutated either: the sources of this package are compiled in your project, but Stryker leaves them out of its mutations.
+- Stryker's string mutation recognizes string literals and `string.Empty`, but not a constant defined elsewhere, such as `Always.EmptyString`.
 - If Stryker removes the whole assignment, the `out` parameter is left unassigned, the mutant does not compile, and it is not counted in the mutation score.
 
-Use `string.None` only where the value is never read. When a caller relies on the string being empty, keep `string.Empty` and write a test that checks it.
+Use `Always.EmptyString` only where the value is never read. When a caller relies on the string being empty, keep `string.Empty` and write a test that checks it.
+
+### string.None
+
+`string.None` is the earlier form of `Always.EmptyString`, a property with the same value. Use `Always.EmptyString` instead: `string.None` will be removed in a future major version. In a project that uses this package, the C#V verification knows the value of the constant, but not the value of the property.

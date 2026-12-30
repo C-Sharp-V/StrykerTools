@@ -3,6 +3,7 @@ namespace CSharpV.StrykerTools.Test;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.IO;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -156,5 +157,27 @@ internal class UsageSampleTest
         SortedDictionary<int, string> NameTable = [];
 
         Assert.That(UsageSample.GetFirstName(NameTable), Is.EqualTo("Default"));
+    }
+
+    [TestCase("first", "first")]
+    [TestCase("first\nsecond", "first")]
+    [TestCase("", null)]
+    public void TestReadLastLine(string text, string? expected)
+    {
+        using StringReader Reader = new(text);
+
+        Assert.That(UsageSample.ReadLastLine(Reader), Is.EqualTo(expected));
+    }
+
+    [Test]
+    public void TestWriteNow()
+    {
+        const string Text = "text";
+
+        using StringWriter Writer = new();
+
+        UsageSample.WriteNow(Writer, Text);
+
+        Assert.That(Writer.ToString(), Is.EqualTo(Text));
     }
 }

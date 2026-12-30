@@ -3,6 +3,7 @@ namespace CSharpV.StrykerTools;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.IO;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -59,8 +60,8 @@ internal static class UsageSample
         }
 
         // The caller does not read key and value when the method fails, so with string.Empty, the mutant "Stryker was here!" would survive.
-        key = string.None;
-        value = string.None;
+        key = Always.EmptyString;
+        value = Always.EmptyString;
         return false;
     }
 
@@ -153,5 +154,32 @@ internal static class UsageSample
 
         // The table is never empty here, so with nameTable.First(), the mutant nameTable.FirstOrDefault() would survive.
         return nameTable.FirstItem().Value;
+    }
+
+    /// <summary>
+    /// Reads a line, and closes the reader.
+    /// </summary>
+    /// <param name="reader">The reader, which is no longer used afterwards.</param>
+    /// <returns>The line, or <see langword="null"/> at the end of the text.</returns>
+    internal static string? ReadLastLine(TextReader reader)
+    {
+        string? Line = reader.ReadLine();
+
+        // The tests don't use the reader afterwards, so with reader.Dispose(), the mutant that removes the call would survive.
+        _ = reader.DisposeAlways();
+        return Line;
+    }
+
+    /// <summary>
+    /// Writes a text immediately.
+    /// </summary>
+    /// <param name="writer">The writer.</param>
+    /// <param name="text">The text to write.</param>
+    internal static void WriteNow(TextWriter writer, string text)
+    {
+        writer.Write(text);
+
+        // The writer of the tests has no buffer, so with writer.Flush(), the mutant that removes the call would survive.
+        _ = Always.Do(writer.Flush);
     }
 }
