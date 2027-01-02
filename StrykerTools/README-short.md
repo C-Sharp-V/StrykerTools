@@ -11,7 +11,7 @@ Stryker.NET mutates some common operations into equivalent mutants that no test 
 - `FirstItem`: gets the first item of a collection or a dictionary.
 - `DisposeAlways`: disposes of an object.
 - `Always.Do`: makes a call whose effect no test can detect.
-- `Always.True`, `Always.False` and `Always.EmptyString`: constants that Stryker does not mutate. `Always.EmptyString` replaces `string.None`, which will be removed.
+- `Always.True`, `Always.False` and `Always.EmptyString`: constants that Stryker does not mutate.
 
 The extensions are written as C# 14 extension members, so the package requires C# 14 or later.
 
@@ -20,7 +20,7 @@ The extensions are written as C# 14 extension members, so the package requires C
 To use the tools, import the `C-Sharp-V.StrykerTools` package, with `PrivateAssets` set to `All` since it contains only source code.
 
 ```
-<PackageReference Include="C-Sharp-V.StrykerTools" Version="1.7.0" PrivateAssets="All" />
+<PackageReference Include="C-Sharp-V.StrykerTools" Version="2.0.0" PrivateAssets="All" />
 ```
 
 Finally, add the `using CSharpV.StrykerTools;` directive at the top of files that use these tools.

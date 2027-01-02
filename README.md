@@ -19,7 +19,7 @@ The file `StrykerTools/Samples/UsageSample.cs` uses each extension in code where
 To use the tools, import the `C-Sharp-V.StrykerTools` package, with `PrivateAssets` set to `All` since it contains only source code.
 
 ```
-<PackageReference Include="C-Sharp-V.StrykerTools" Version="1.7.0" PrivateAssets="All" />
+<PackageReference Include="C-Sharp-V.StrykerTools" Version="2.0.0" PrivateAssets="All" />
 ```
 
 Finally, add the `using CSharpV.StrykerTools;` directive at the top of files that use these tools.
@@ -222,7 +222,3 @@ Stryker mutates `string.Empty` into `"Stryker was here!"`. If no caller reads `v
 - If Stryker removes the whole assignment, the `out` parameter is left unassigned, the mutant does not compile, and it is not counted in the mutation score.
 
 Use `Always.EmptyString` only where the value is never read. When a caller relies on the string being empty, keep `string.Empty` and write a test that checks it.
-
-### string.None
-
-`string.None` is the earlier form of `Always.EmptyString`, a property with the same value. Use `Always.EmptyString` instead: `string.None` will be removed in a future major version. In a project that uses this package, the C#V verification knows the value of the constant, but not the value of the property.
